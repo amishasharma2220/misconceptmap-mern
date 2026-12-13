@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 // Remembers the last chosen subject so Practice and Concept Map stay in sync
 export function useSubject() {
