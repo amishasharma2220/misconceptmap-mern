@@ -155,7 +155,13 @@ npm test
 
 ## Screenshots
 
-<!-- Add: Practice with misconception feedback, Concept Map, My Misconceptions, Dashboard -->
+**Wrong answer:** the explanation is shown and mastery for the concept drops.
+
+![Practice, wrong answer](docs/screenshots/practice-wrong-answer.png)
+
+**Adaptive next question:** the app returns to a concept where a misconception showed up, and a correct answer raises mastery.
+
+![Practice, adaptive next question](docs/screenshots/practice-adaptive-next.png)
 
 ## AI Development Experience (Code0)
 
