@@ -139,6 +139,8 @@ npm run dev               # http://localhost:5173
 
 `frontend/.env`: `VITE_API_URL=http://localhost:5000/api`
 
+On macOS, port 5000 is often taken by AirPlay Receiver. If the backend fails with `EADDRINUSE`, set `PORT=5001` in `backend/.env` and `VITE_API_URL=http://localhost:5001/api` in `frontend/.env`, then restart both.
+
 ## Testing
 
 ```bash
@@ -165,17 +167,26 @@ npm test
 
 ## AI Development Experience (Code0)
 
-<!-- Fill in from your own notes. For each task: what you asked Code0, how it helped, what you checked or changed yourself, and the outcome. -->
+I used the CodeZero (Code0) VS Code extension by Frigga Labs, with OpenRouter's free model, during development. These are the tasks I used it for, what it got right, and what I checked or fixed myself.
 
 | # | Task | How Code0 helped | What I verified myself | Outcome |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+| 1 | Debugging two failing API tests | It read the test, the auth controller, the validation schemas, the error handler and the content files, then reran the failing tests to reproduce them. It correctly found that the duplicate email test sent the name `"X"`, which is shorter than the 2 character minimum, so validation returned 400 before the duplicate email check could return 409, and it fixed that line. For the second test it first blamed the question content, then changed the query to a top level `misconception` field, noticed that field does not exist and reverted it. | I checked the DSA content and found starter concepts that do have tagged wrong options, so the content was not the problem. The real cause was that `"options.misconception": { $ne: null }` on an array matches only documents where no option is null, and every correct option has a null misconception. I replaced it with `options: { $elemMatch: { misconception: { $type: "string" } } }`. I also deleted five scratch files it left in `backend/`. | 47 of 47 backend tests pass (commit `38b69b8`) |
+| 2 | Refactoring to fix frontend lint warnings | Given three `oxlint` warnings, it moved `useSubject` and `useAuth` into `src/hooks/`, exported the auth context and updated the imports in six files. | I ran `oxlint` again. Its change left two new warnings: an unused `useEffect` import, and the context object exported from a component file. I removed the import and moved the context object into `context/authContextValue.js`. I kept the `set-state-in-effect` warning in `Practice.jsx` on purpose, since that effect loads the next question from the API. Then I logged out, logged in, practised and switched subjects to check nothing broke. | Warnings went from 3 to 1 (commits `be62020`, `43dcf17`) |
+| 3 | Understanding the architecture with the Graph view | Its dependency graph showed the backend layers (routes depend on middleware, validators and controllers; controllers depend on services and models) and the frontend (pages depend on components, hooks, api and context), with the two sides connected only through the REST API. | I compared the graph with the imports: `learningRoutes.js` imports only Express, middleware, validators, utils and the controller, never a model, and the files in `services/` import nothing from Express or Mongoose. That is why BKT, grading and question selection can be unit tested without a database. | Confirmed the layering described in the Architecture section |
+| 4 | Reviewing history with Git Tree | Showed every commit, author and hash, and that local `main` matched `origin/main` before submitting. | Checked that each commit was mine and that no `.env` file or `node_modules` had been committed. | Clean history of focused commits |
+
+Code0 helped most with searching and reading across many files quickly. Where its answer was wrong or incomplete (the second failing test, and the two warnings its refactor introduced), I found the cause myself and made the fix. I hit the free OpenRouter limit of 50 requests a day during task 2, so tasks 3 and 4 used Code0's Graph and Git Tree views, which do not need the chat model.
+
+![Code0 dependency graph](docs/screenshots/code0-dependency-graph.png)
+
+![Code0 Git Tree](docs/screenshots/code0-git-tree.png)
 
 ## Bugs found and fixed
 
 * Unknown `/api/...` URLs returned 401 instead of 404, because the router mounted at `/api` used a router level auth guard. Fixed by applying the guard per route; covered by `validation.test.js`.
+* The duplicate email API test sent a 1 character name, so it got a 400 from validation instead of the 409 it expected. Fixed the test data.
+* The misconception API test used `{ $ne: null }` on an array field, which never matched because every correct option has a null misconception. Fixed with `$elemMatch`.
 
 ## Known limitations
 
@@ -185,3 +196,4 @@ npm test
 * The question bank is small (57 questions), so a student can run out of unseen questions in a concept and will then see repeats
 * The token is stored in localStorage, which is simple but less safe than an httpOnly cookie
 * No admin screen for editing questions; content is edited in YAML
+* One lint warning remains on purpose: `Practice.jsx` loads the next question inside a `useEffect` when the subject changes, which is a normal data fetching pattern
