@@ -34,7 +34,7 @@ describe("auth", () => {
 
   test("duplicate email gives 409 and wrong password gives 401", async () => {
     await signup();
-    const dup = await request(app).post("/api/auth/register").send({ name: "X", email: "amisha@test.com", password: "password123" });
+    const dup = await request(app).post("/api/auth/register").send({ name: "XY", email: "amisha@test.com", password: "password123" });
     expect(dup.status).toBe(409);
     const bad = await request(app).post("/api/auth/login").send({ email: "amisha@test.com", password: "wrongpass1" });
     expect(bad.status).toBe(401);
@@ -61,7 +61,7 @@ describe("practice loop", () => {
     const auth = await signup();
     // use a starter concept (no prerequisites) so it is unlocked for a new user
     const starters = await Concept.find({ prereqs: { $size: 0 } }).distinct("slug");
-    const q = await Question.findOne({ type: "MCQ", concept: { $in: starters }, "options.misconception": { $ne: null } }).lean();
+    const q = await Question.findOne({ type: "MCQ", concept: { $in: starters }, options: { $elemMatch: { misconception: { $type: "string" } } } }).lean();
     const wrong = q.options.findIndex((o) => o.misconception);
 
     const res = await request(app).post("/api/practice/answer").set(auth).send({ questionKey: q.key, selected: [wrong] });
