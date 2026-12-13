@@ -4,7 +4,8 @@ import { errorMessage } from "../api/client";
 import Alert from "../components/Alert";
 import Markdown from "../components/Markdown";
 import ProgressBar from "../components/ProgressBar";
-import SubjectPicker, { useSubject } from "../components/SubjectPicker";
+import SubjectPicker from "../components/SubjectPicker";
+import { useSubject } from "../hooks/useSubject";
 
 const REASONS = {
   misconception: "Chosen because you showed a misconception in this concept recently.",

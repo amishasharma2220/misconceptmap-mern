@@ -3,7 +3,8 @@ import { learnApi } from "../api/services";
 import { errorMessage } from "../api/client";
 import Alert from "../components/Alert";
 import ProgressBar from "../components/ProgressBar";
-import SubjectPicker, { useSubject } from "../components/SubjectPicker";
+import SubjectPicker from "../components/SubjectPicker";
+import { useSubject } from "../hooks/useSubject";
 
 const STATE_LABEL = { mastered: "Mastered", unlocked: "Unlocked", locked: "Locked" };
 

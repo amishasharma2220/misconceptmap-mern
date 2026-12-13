@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { learnApi } from "../api/services";
 import { errorMessage } from "../api/client";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import Alert from "../components/Alert";
 import ProgressBar from "../components/ProgressBar";
 
